@@ -26,6 +26,7 @@
       "position": "Principal Engineer",
       "website": "https://claritypediatrics.com",
       "startDate": "2025-01-06",
+      "endDate": "2026-11-02",
       "summary": "Led the build of the redesigned member web app. Re-architected testing infrastructure. Reduced number of tickets per day for Operations by building more self-scheduling flows for our members.",
       "highlights": [
         "Scaled the pediatric care platform to 4,500+ billable sessions and $520K in revenue per month.",
