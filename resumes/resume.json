@@ -32,7 +32,7 @@
         "Scaled the pediatric care platform to 4,500+ billable sessions and $520K in revenue per month.",
         "Built platform support for a new obesity-care service line, which grew from roughly 100 to over 250 referrals a month at about 2.5x the margin of our existing behavioral-health groups.",
         "Owned production reliability. Cut slow query times, identified and removed replication latency, and upgraded end-of-life datastores, with zero unplanned outages.",
-        "Built an AI-assisted development workflow that runs several coding agents in parallel (Claude, Codex, Conductor, Orca), tripling my weekly commits (median 3 to 9) and the features I shipped from 2025 to 2026.",
+        "Built an AI-assisted development workflow that runs several coding agents in parallel (Claude, Codex, Orca, Conductor), tripling my weekly commits (median 3 to 9) and the features I shipped from 2025 to 2026.",
         "Developed an interview process that assesses candidates for AI skills and ran it with 30+ candidates, hiring 3 engineers."
       ]
     },
@@ -122,6 +122,7 @@
       "position": "Web Developer",
       "website": "https://www.beaconhillpta.org/",
       "startDate": "2023-09-01",
+      "endDate": "2025-08-01",
       "summary": "Volunteered my time to make the website more accessible and easier to publish content."
     }
   ],
@@ -147,15 +148,15 @@
       "publisher": "JMIR Publications",
       "releaseDate": "2022-08-18",
       "url": "https://formative.jmir.org/2022/8/e37285",
-      "summary": "I built the COBI app that was used to collect data, which was then synthesized to create this publication."
+      "summary": "I built the web app that was used to collect data, which was then synthesized to create this publication."
     }
   ],
   "skills": [
     {
       "name": "AI Tools",
       "keywords": [
-        "Conductor",
         "Orca",
+        "Conductor",
         "Claude",
         "Codex"
       ]
@@ -164,7 +165,7 @@
       "name": "Front-End",
       "keywords": [
         "TypeScript",
-        "Next.js (2 years)",
+        "Next.js",
         "React",
         "Turbo",
         "TailwindCSS",
