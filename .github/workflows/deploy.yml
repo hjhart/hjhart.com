@@ -21,6 +21,8 @@ jobs:
 
       - name: Generate resume HTML and PDF
         run: |
+          # Create the private dir now, or docker creates it root-owned when mounting it.
+          mkdir -p .private-resume
           touch resumes/resume.html resumes/resume.pdf
           docker compose -f resume/docker-compose.yml run --rm resume \
             ./node_modules/.bin/resume export --theme short resume.html
@@ -43,7 +45,6 @@ jobs:
         run: |
           # Contact details come from secrets so they never land in this public repo.
           test -n "$RESUME_EMAIL" && test -n "$RESUME_PHONE" || { echo "RESUME_EMAIL/RESUME_PHONE secrets are not set"; exit 1; }
-          mkdir -p .private-resume
           jq --arg email "$RESUME_EMAIL" --arg phone "$RESUME_PHONE" \
             '.basics.email = $email | .basics.phone = $phone' \
             resumes/resume.json > .private-resume/resume.json
