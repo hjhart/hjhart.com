@@ -24,6 +24,11 @@ jobs:
           touch resumes/resume.html resumes/resume.pdf
           docker compose -f resume/docker-compose.yml run --rm resume \
             ./node_modules/.bin/resume export --theme short resume.html
+          # resume.json has no email or phone, so point readers to LinkedIn instead.
+          linkedin=$(jq -r '.basics.profiles[] | select(.network == "LinkedIn") | .url' resumes/resume.json)
+          note="<span class=\"detail\">Contact details available via <a href=\"$linkedin\">LinkedIn</a></span>"
+          sed -i "s|<div class=\"contact\">|&\n$note|" resumes/resume.html
+          grep -q "Contact details available via" resumes/resume.html || { echo "contact note missing"; exit 1; }
           # resume-cli swallows PDF errors and exits 0, leaving an empty file,
           # so render the PDF from the HTML with the runner's Chrome instead.
           google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer \
@@ -31,8 +36,38 @@ jobs:
           test -s resumes/resume.html || { echo "resume.html is empty"; exit 1; }
           test -s resumes/resume.pdf || { echo "resume.pdf is empty"; exit 1; }
 
+      - name: Generate private resume with contact details
+        env:
+          RESUME_EMAIL: ${{ secrets.RESUME_EMAIL }}
+          RESUME_PHONE: ${{ secrets.RESUME_PHONE }}
+        run: |
+          # Contact details come from secrets so they never land in this public repo.
+          test -n "$RESUME_EMAIL" && test -n "$RESUME_PHONE" || { echo "RESUME_EMAIL/RESUME_PHONE secrets are not set"; exit 1; }
+          mkdir -p .private-resume
+          jq --arg email "$RESUME_EMAIL" --arg phone "$RESUME_PHONE" \
+            '.basics.email = $email | .basics.phone = $phone' \
+            resumes/resume.json > .private-resume/resume.json
+          touch .private-resume/index.html
+          docker compose -f resume/docker-compose.yml run --rm resume \
+            ./node_modules/.bin/resume export --resume private/resume.json --theme short private/index.html
+          # Keep the private page out of search engines.
+          sed -i 's|<head>|<head>\n<meta name="robots" content="noindex, nofollow">|' .private-resume/index.html
+          google-chrome --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer \
+            --print-to-pdf="$PWD/.private-resume/resume.pdf" "file://$PWD/.private-resume/index.html"
+          test -s .private-resume/index.html || { echo "private index.html is empty"; exit 1; }
+          test -s .private-resume/resume.pdf || { echo "private resume.pdf is empty"; exit 1; }
+          rm .private-resume/resume.json
+
       - name: Build Jekyll site
         run: docker compose run --rm app bundle exec jekyll build
+
+      - name: Add private resume to the hidden path
+        env:
+          RESUME_PRIVATE_PATH: ${{ secrets.RESUME_PRIVATE_PATH }}
+        run: |
+          test -n "$RESUME_PRIVATE_PATH" || { echo "RESUME_PRIVATE_PATH secret is not set"; exit 1; }
+          sudo mkdir -p "_site/$RESUME_PRIVATE_PATH"
+          sudo cp .private-resume/index.html .private-resume/resume.pdf "_site/$RESUME_PRIVATE_PATH/"
 
       - name: Deploy to server
         run: rsync -avz --delete _site/ deploy@hjhart.com:/home/www/hjhart_com/_site/

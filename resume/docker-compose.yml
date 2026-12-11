@@ -10,3 +10,6 @@ services:
       - ../resumes/resume.json:/resume/resume.json
       - ../resumes/resume.html:/resume/resume.html
       - ../resumes/resume.pdf:/resume/resume.pdf
+      # Private variant with contact details. Lives outside the Jekyll source
+      # (dot-directory) so it is never published at a guessable path.
+      - ../.private-resume:/resume/private
